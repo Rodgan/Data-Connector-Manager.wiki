@@ -54,10 +54,12 @@ Shortcuts will automatically set correct parameters to run specific type of comm
 # <code>Update()</code> performs <code>ExecuteNonQuery()</code> and returns <code>Int32</code>
 # <code>Delete()</code> performs <code>ExecuteNonQuery()</code> and returns <code>Int32</code>
 
-<h3>Execute a Raw Query: SELECT</h3>
+<h3>SELECT</h3>
 <p>In order to perform a <b>SELECT</b> we must create the string we want to execute.<br>
-Optionally we can also use a <code>Collection of Parameters</code> to build a dynamic query.<br>
-Since we're connecting to the server using <b>SQL Server Standard Security</b>, the type of collection we are going to use is <code>SqlParameter</code>.</p>
+Optionally we can also use a <code>ICollection<object></code> to pass parameters to build a dynamic query.<br>
+Since we're connecting to the server using <b>SQL Server Standard Security</b>, the type of collection we are going to use will be <code>SqlParameter</code>.<br>
+If we want to use a <code>List<SqlParameter></code> we <b>must</b> convert the list to an Array using <code>myList.ToArray()</code> before executing the query.</p>
+
 <p>Let's assume we want to get First Name, Last Name, Age and Email of our <b>male students</b> in a <b>specific class section</b>.<br></p>
 *Write the query
 ```C#
@@ -67,13 +69,36 @@ string selectStudentsQuery = "SELECT first_name, last_name, age, email_address F
 As you can see, there are <b>2</b> variables named <code>@ParamGender</code> and <code>@ParamSection</code>.<br>
 In these variables we are going to store values we want to search for.
 </p>
-*Create parameters and give them a value
+*Create parameters with values
 ```C#
 SqlParameter[] selectStudentsParameters = new SqlParameter[]{
    new SqlParameter("@ParamGender", "male"),
    new SqlParameter("@ParamSection", "A")
 };
 ```
-<p><b>NOTE: </b><br>
-The type of collection we must pass is <code>ICollection<object></code>.<br>
-If we want to use a <code>List<SqlParameter></code> we <b>must</b> convert the list to an Array using <code>myList.ToArray()</code> before executing the query.</p>
+<p>
+Now we have our query string <code>selectStudentsQuery</code> and our parameters <code>selectStudentsParameters</code>.
+<br>
+What we are going to do now, is to execute the query and store our data in a DataTable if the command succeeded, otherwise we print an error.
+</p>
+*Create a DataTable and execute query
+```C#
+DataTable maleStudentsInSectionATable = new DataTable();
+IDataReader dataReader = Connector.Select(DbParameters, selectStudentsQuery, selectStudentsParameters);
+
+if (Connector.LastCommandSucceeded(DbParameters))
+     maleStudentsInSectionATable.Load(dataReader);
+else
+     Console.WriteLine(Connector.LastException);
+```
+<p>As we saw before, <code>LastCommandSucceeded()</code> returns <code>TRUE</code> if last command executed succeeded.
+<br>The <code>LastException</code> property will return the <b>message</b> of last exception that the library thrown.
+<br>If no exceptions were thrown, message will be <i>There are no exceptions</i>.
+</p>
+<h3>SELECT SINGLE VALUE</h3>
+<p>Ok, we got the details of <b>male students</b> in a <b>specific class section</b>.
+<br>What if we just want the number of <b>male students</b> in that class section?
+<br>Of course we could perform a <code>Select</code> and then count the number of rows, but there is an easier way to do that; <code>SelectSingleValue()</code>.
+This method will return the <b>first column of the first row</b>.</p>
+<p>As we did before, we need to specify our query and <b>create a new parameter collection</b>
+<br><b>Why?</b> Because the same Parameter Collection <b>cannot be used for multiple queries</b>.</p>
