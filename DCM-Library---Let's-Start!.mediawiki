@@ -23,22 +23,27 @@ What do we need to connect to our database?
 # <i>Password</i>
 </p>
 
-*Set up parameters
 ```C#
 DbParameters.Server   = "MyServer";
-DbParameters.Database = "";
+DbParameters.Database = "MyDatabase";
 DbParameters.UserId   = "MyUsername";
 DbParameters.Password = "MyPassword!";
 ```
 <p>Now that we've set our parameters, we can connect just by passing them to the <b>DataConnector</b>.<br>
 There are <b>3 methods</b> to tell if connection succeeded or failed:
 # <code>ConnectToDatabase()</code> returns <code>TRUE</code> if connection succeeded.
-# <code>LastCommandSucceeded()</code> returns <code>TRUE</code>if last command executed succeeded (connection, raw query, stored procedure).
+# <code>LastCommandSucceeded()</code> returns <code>TRUE</code>if last command executed succeeded (connection, raw query, stored procedure, build command).
 # <code>IsOpen()</code> returns <code>TRUE</code> if connection is open.
 </p>
-*Passing Connection Parameters
 ```C#
 bool connectionIsOpen_1 = Connector.ConnectToDatabase(DbParameters, DataConnectionType.SQLServer_StandardSecurity);
 bool connectionIsOpen_2 = Connector.LastCommandSucceeded(DbParameters);
 bool connectionIsOpen_3 = Connector.IsOpen(DbParameters);
 ```
+<h2>Execute a Raw Query</h2>
+<p><b>DCM Library</b> provides several ways to execute <b>Raw Queries</b>. The easiest is to use the "shortcuts".</p>
+# <code>Select()</code> performs <code>ExecuteReader()</code> and returns <code>IDataReader</code>
+# <code>SelectSingleValue()</code> performs <code>ExecuteScalar()</code> and returns <code>object</code>
+# <code>Insert()</code> performs <code>ExecuteNonQuery()</code> and returns <code>Int32</code>
+# <code>Update()</code> performs <code>ExecuteNonQuery()</code> and returns <code>Int32</code>
+# <code>Delete()</code> performs <code>ExecuteNonQuery()</code> and returns <code>Int32</code>
