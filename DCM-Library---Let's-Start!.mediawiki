@@ -60,10 +60,10 @@ Optionally we can also use a <code>ICollection<object></code> to pass parameters
 Since we're connecting to the server using <b>SQL Server Standard Security</b>, the type of collection we are going to use will be <code>SqlParameter</code>.<br>
 If we want to use a <code>List<SqlParameter></code> we <b>must</b> convert the list to an Array using <code>myList.ToArray()</code> before executing the query.</p>
 
-<p>Let's assume we want to get First Name, Last Name, Age and Email of our <b>male students</b> in a <b>specific class section</b>.<br></p>
+<p>Let's assume we want to get ID, First Name, Last Name, Date of birth and Email of our <b>male students</b> in a <b>specific class section</b>.<br></p>
 *Write the query
 ```C#
-string selectStudentsQuery = "SELECT first_name, last_name, age, email_address FROM Classes WHERE gender = @ParamGender AND section = @ParamSection";
+string selectStudentsQuery = "SELECT id, first_name, last_name, birthday, email_address FROM Students WHERE gender = @ParamGender AND section = @ParamSection";
 ```
 <p>This is a simple <code>Select</code>.<br>
 As you can see, there are <b>2</b> variables named <code>@ParamGender</code> and <code>@ParamSection</code>.<br>
@@ -96,9 +96,57 @@ else
 <br>If no exceptions were thrown, message will be <i>There are no exceptions</i>.
 </p>
 <h3>SELECT SINGLE VALUE</h3>
-<p>Ok, we got the details of <b>male students</b> in a <b>specific class section</b>.
+<p>We got the details of <b>male students</b> in a <b>specific class section</b>.
 <br>What if we just want the number of <b>male students</b> in that class section?
 <br>Of course we could perform a <code>Select</code> and then count the number of rows, but there is an easier way to do that; <code>SelectSingleValue()</code>.
-This method will return the <b>first column of the first row</b>.</p>
+This method will return the <b>first column of the first row</b> as <code>object</code>.</p>
 <p>As we did before, we need to specify our query and <b>create a new parameter collection</b>
-<br><b>Why?</b> Because the same Parameter Collection <b>cannot be used for multiple queries</b>.</p>
+<br>The same Parameter Collection <b>cannot be used for multiple queries</b>.</p>
+*Write the query, create parameters and execute query
+```C#
+string selectStudentsCountQuery = "SELECT COUNT(*) FROM Students WHERE gender = @ParamGender AND section = @ParamSection";
+
+SqlParameter[] selectStudentsCountParameters = new SqlParameter[]{
+   new SqlParameter("@ParamGender", "male"),
+   new SqlParameter("@ParamSection", "A")
+};
+
+object querySingleValue = Connector.SelectSingleValue(DbParameters, selectStudentsCountQuery, selectStudentsCountParameters);
+
+int numberOfMaleStudentsInSectionA = 0;
+
+if (Connector.LastCommandSucceeded(DbParameters))
+     numberOfMaleStudentsInSectionA = Convert.ToInt32(querySingleValue);
+else
+     Console.WriteLine(Connector.LastException);
+
+```
+<h3>INSERT</h3>
+<p>We have a new student and we need to register his personal data.
+<br>The <code>Insert()</code> method is what we need.</p>
+*Write the query, create parameters and execute query
+```C#
+string insertNewStudentQuery = "INSERT INTO Students (first_name, last_name, birthday, email_address) VALUES (@ParamFirstName, @ParamLastName, @ParamBirthDay, @ParamEmail)";
+
+string firstName  = "Sean";
+string lastName   = "Simmons";
+DateTime birthDay = DateTime.Parse("09/20/1998");
+string email      = "sean.simmons@gmail.com";
+
+SqlParameter[] insertNewStudentParameters = new SqlParameter[]{
+   new SqlParameter("@ParamFirstName", firstName),
+   new SqlParameter("@ParamLastName", lastName),
+   new SqlParameter("@ParamBirthDay", birthDay),
+   new SqlParameter("@ParamEmail", email)
+};
+
+var insertedRows = Connector.Insert(DbParameters, insertNewStudentQuery, insertNewStudendParameters);
+
+if (insertedRows != -1)
+   Console.WriteLine("Personal data added successfully");
+else
+   Console.WriteLine(Connector.LastException);
+```
+<p>We wrote a specific query to insert a new student in our database, we've created and set parameters and then we called <code>Insert()</code> method to perform the <i>Insert query</i>.<br>
+As you noticed, to tell if command executed succeeded, we used <code>if (insertedRows != -1)</code>.<br>
+<b>Insert, Update and Delete</b> methods will <b>always</b> returns <b>-1</b> if command <b>fails</b>.</p>
