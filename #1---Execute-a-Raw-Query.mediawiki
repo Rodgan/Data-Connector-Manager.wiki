@@ -52,7 +52,7 @@ else
 <h2>SELECT SINGLE VALUE</h2>
 <p>We got the details of <b>male students</b> in a <b>specific class section</b>.
 <br>What if we just want the number of <b>male students</b> in that class section?
-<br>Of course we could perform a <code>Select</code> and then count the number of rows, but there is an easier way to do that; <code>SelectSingleValue()</code>.
+<br>Of course we could perform a <code>Select</code> and then count the number of rows, but there is an easier way to do that; <code>SelectSingleValue()</code>.<br>
 This method will return the <b>first column of the first row</b> as <code>object</code>.</p>
 <p>As we did before, we need to specify our query and <b>create a new parameter collection</b>
 <br>The same Parameter Collection <b>cannot be used for multiple queries</b>.</p>
