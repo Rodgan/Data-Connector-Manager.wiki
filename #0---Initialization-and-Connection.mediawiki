@@ -1,6 +1,5 @@
-<h1>Data Connector Manager - .NET DLL</h1>
-<p>Data Connector Manager (<b>DCM</b>) allows users to connect to multiple DBMS using the same code.</p>
-
+<h1>Initialization and Connection</h1>
+<p>DCM Library provides several method overloads to make the connection easier to perform.</p>
 <h2>Initialization</h2>
 *Import DCM Library
 ```C#
