@@ -1,11 +1,12 @@
 <h1>Initialization and Connection</h1>
-<p>DCM Library provides several method overloads to make the connection easier to perform.</p>
+<p><b>DCM Library</b> provides several method overloads to make the connection easier to perform.
+<br>We are going to use the fastest and easiest way in our examples.</p>
 <h2>Initialization</h2>
 *Import DCM Library
 ```C#
 using DataConnectorManager;
 ```
-*Import other libraries we will need
+*Import other libraries we will need in our examples
 ```C#
 using System.Data;
 using System.Data.SqlClient;
