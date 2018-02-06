@@ -1,0 +1,47 @@
+<h1>Data Connector Manager - .NET DLL</h1>
+<p>Data Connector Manager (<b>DCM</b>) allows users to connect to multiple DBMS using the same code.</p>
+
+<h2>Initialization</h2>
+*Import DCM Library
+```C#
+using DataConnectorManager;
+```
+*Import other libraries we will need
+```C#
+using System.Data;
+using System.Data.SqlClient;
+```
+*Create DataConnector and DatabaseConnectionParameters
+```C#
+DataConnector Connector = new DataConnector();
+DatabaseConnectionParameters DbParameters = new DatabaseConnectionParameters();
+```
+<h2>Connection</h2>
+<p>Let's say we want to connect to <b>SchoolDB</b> which is a database in our <b>SQL Server</b> called <b>DBServer</b>,
+ using <b>SQL Server Standard Security</b> to login.</p>
+<p>
+Before connecting, we need to set the <b><i>Connection Parameters</i></b>.<br>
+What do we need?
+# <i>Server</i>
+# <i>Database</i>
+# <i>Username</i>
+# <i>Password</i>
+</p>
+
+```C#
+DbParameters.Server   = "DBServer";
+DbParameters.Database = "SchoolDB";
+DbParameters.UserId   = "Alexander";
+DbParameters.Password = "School.SysAdminPassword.";
+```
+<p>Now that we've set our parameters, we can connect just by passing them to the <b>DataConnector</b>.<br>
+There are <b>3 methods</b> to tell if connection succeeded or failed:
+# <code>ConnectToDatabase()</code> returns <code>TRUE</code> if connection succeeded.
+# <code>LastCommandSucceeded()</code> returns <code>TRUE</code>if last command executed succeeded (connection, raw query, stored procedure, build command).
+# <code>IsOpen()</code> returns <code>TRUE</code> if connection is open.
+</p>
+```C#
+bool connectionIsOpen_1 = Connector.ConnectToDatabase(DbParameters, DataConnectionType.SQLServer_StandardSecurity);
+bool connectionIsOpen_2 = Connector.LastCommandSucceeded(DbParameters);
+bool connectionIsOpen_3 = Connector.IsOpen(DbParameters);
+```
