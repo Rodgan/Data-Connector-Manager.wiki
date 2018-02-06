@@ -6,14 +6,19 @@
 ```C#
 using DataConnectorManager;
 ```
+*Import other libraries we will need
+```C#
+using System.Data;
+using System.Data.SqlClient;
+```
 *Create DataConnector and DatabaseConnectionParameters
 ```C#
 DataConnector Connector = new DataConnector();
 DatabaseConnectionParameters DbParameters = new DatabaseConnectionParameters();
 ```
 <h2>Connection</h2>
-<p>Let's say we want to connect to <b>MyDatabase</b> which is a database in our <b>SQL Server</b> called <b>MyServer</b>,
- using <b>Standard Security Login</b>.</p>
+<p>Let's say we want to connect to <b>SchoolDB</b> which is a database in our <b>SQL Server</b> called <b>DBServer</b>,
+ using <b>SQL Server Standard Security</b> to login.</p>
 <p>
 Before connecting, we need to set the <b><i>Connection Parameters</i></b>.<br>
 What do we need?
@@ -24,10 +29,10 @@ What do we need?
 </p>
 
 ```C#
-DbParameters.Server   = "MyServer";
-DbParameters.Database = "MyDatabase";
-DbParameters.UserId   = "MyUsername";
-DbParameters.Password = "MyPassword!";
+DbParameters.Server   = "DBServer";
+DbParameters.Database = "SchoolDB";
+DbParameters.UserId   = "Alexander";
+DbParameters.Password = "School.SysAdminPassword.";
 ```
 <p>Now that we've set our parameters, we can connect just by passing them to the <b>DataConnector</b>.<br>
 There are <b>3 methods</b> to tell if connection succeeded or failed:
@@ -41,9 +46,34 @@ bool connectionIsOpen_2 = Connector.LastCommandSucceeded(DbParameters);
 bool connectionIsOpen_3 = Connector.IsOpen(DbParameters);
 ```
 <h2>Execute a Raw Query</h2>
-<p><b>DCM Library</b> provides several ways to execute <b>Raw Queries</b>. The easiest is to use the "shortcuts".</p>
+<p><b>DCM Library</b> provides several ways to execute <b>Raw Queries</b>. The easiest is to use the "shortcuts".<br>
+Shortcuts will automatically set correct parameters to run specific type of commands.</p>
 # <code>Select()</code> performs <code>ExecuteReader()</code> and returns <code>IDataReader</code>
 # <code>SelectSingleValue()</code> performs <code>ExecuteScalar()</code> and returns <code>object</code>
 # <code>Insert()</code> performs <code>ExecuteNonQuery()</code> and returns <code>Int32</code>
 # <code>Update()</code> performs <code>ExecuteNonQuery()</code> and returns <code>Int32</code>
 # <code>Delete()</code> performs <code>ExecuteNonQuery()</code> and returns <code>Int32</code>
+
+<h3>Execute a Raw Query: SELECT</h3>
+<p>In order to perform a <b>SELECT</b> we must create the string we want to execute.<br>
+Optionally we can also use a <code>Collection of Parameters</code> to build a dynamic query.<br>
+Since we're connecting to the server using <b>SQL Server Standard Security</b>, the type of collection we are going to use is <code>SqlParameter</code>.</p>
+<p>Let's assume we want to get First Name, Last Name, Age and Email of our <b>male students</b> in a <b>specific class section</b>.<br></p>
+*Write the query
+```C#
+string selectStudentsQuery = "SELECT first_name, last_name, age, email_address FROM Classes WHERE gender = @ParamGender AND section = @ParamSection";
+```
+<p>This is a simple <code>Select</code>.<br>
+As you can see, there are <b>2</b> variables named <code>@ParamGender</code> and <code>@ParamSection</code>.<br>
+In these variables we are going to store values we want to search for.
+</p>
+*Create parameters and give them a value
+```C#
+SqlParameter[] selectStudentsParameters = new SqlParameter[]{
+   new SqlParameter("@ParamGender", "male"),
+   new SqlParameter("@ParamSection", "A")
+};
+```
+<p><b>NOTE: </b><br>
+The type of collection we must pass is <code>ICollection<object></code>.<br>
+If we want to use a <code>List<SqlParameter></code> we <b>must</b> convert the list to an Array using <code>myList.ToArray()</code> before executing the query.</p>
