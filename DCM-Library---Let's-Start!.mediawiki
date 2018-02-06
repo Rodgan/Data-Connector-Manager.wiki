@@ -16,7 +16,7 @@ DatabaseConnectionParameters DbParameters = new DatabaseConnectionParameters();
  using <b>Standard Security Login</b>.</p>
 <p>
 Before connecting, we need to set the <b><i>Connection Parameters</i></b>.<br>
-What do we need to connect to our database?
+What do we need?
 # <i>Server</i>
 # <i>Database</i>
 # <i>Username</i>
