@@ -110,7 +110,7 @@ As you noticed, to tell if command executed succeeded, we used <code>if (inserte
 In order to do this, we will use <code>Update()</code>.</p>
 *Write the query, create parameters and execute query
 ```C#
-string updateStudentSectionQuery = "UPDATE Students SET section = @ParamNewSection WHERE id = @ParamStudentId";
+string updateStudentSectionQuery = "UPDATE Students SET section = @ParamNewSection WHERE student_id = @ParamStudentId";
 string studentId  = "#31546_david_johnson";
 string newSection = "H";
 
@@ -134,7 +134,7 @@ We checked if command succeeded by checking the value that the method returned, 
 The <code>Delete()</code> command will help us doing it.</p>
 *Write the query, create parameters and execute query
 ```C#
-string deleteStudentQuery = "DELETE FROM Students WHERE id = @ParamStudentId";
+string deleteStudentQuery = "DELETE FROM Students WHERE student_id = @ParamStudentId";
 string studentId  = "#34829_mark_cobb";
 
 SqlParameter[] deleteStudentParameters = new SqlParameter[]{
