@@ -80,14 +80,16 @@ else
 <br>The <code>Insert()</code> method is what we need.</p>
 *Write the query, create parameters and execute query
 ```C#
-string insertNewStudentQuery = "INSERT INTO Students (first_name, last_name, birthday, email_address) VALUES (@ParamFirstName, @ParamLastName, @ParamBirthDay, @ParamEmail)";
+string insertNewStudentQuery = "INSERT INTO Students (student_id, first_name, last_name, birthday, email_address) VALUES (@ParamStudentId, @ParamFirstName, @ParamLastName, @ParamBirthDay, @ParamEmail)";
 
 string firstName  = "Sean";
 string lastName   = "Simmons";
 DateTime birthDay = DateTime.Parse("09/20/1998");
 string email      = "sean.simmons@gmail.com";
+string studentId  = "#38941_sean_simmons";
 
 SqlParameter[] insertNewStudentParameters = new SqlParameter[]{
+   new SqlParameter("@ParamStudentId", studentId),
    new SqlParameter("@ParamFirstName", firstName),
    new SqlParameter("@ParamLastName", lastName),
    new SqlParameter("@ParamBirthDay", birthDay),
