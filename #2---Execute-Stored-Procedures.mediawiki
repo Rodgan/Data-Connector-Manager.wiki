@@ -13,7 +13,10 @@ There are <b>3 type of Stored Procedures</b> that can be executed using <b>DCM</
 # <code>OUPUT PARAMETER</code>: by setting parameters in the <i>Stored Procedure</i> as <code>OUTPUT</code> and retrieving results by setting the <b>Parameter Direction</b> to <code>ParameterDirection.Output</code>
 # <code>DATA READER</code>: Since <code>StoredProcedure()</code> executes <code>ExecuteReader()</code> it's possible to get a table like we were executing a <code>Select()</code></p>
 
-<h2>StoredProcedure</h2>
+<h2>STORED PROCEDURE</h2>
+<p>The first <i>Stored Procedure</i> we will execute is a simple <b>Select</b>.<br>
+Even though we wrote <b>2 different queries</b> to get details and count the number of results, in this lesson we will retrieve both by executing the same procedure.<br>
+The reason I did this is to show you how to get each type of output within the same <i>Stored Procedure</i>.</p>
 *Write Stored Procedure with <code>RETURN VALUE</code>, <code>OUTPUT VALUE</code> and <code>TABLE</code>
 ```SQL
 CREATE PROC spSelectStudentsDetailsByGenderAndSection
@@ -22,22 +25,21 @@ CREATE PROC spSelectStudentsDetailsByGenderAndSection
    @Count int OUTPUT
 AS
 BEGIN
-   SELECT id, first_name, last_name, birthday, email_address FROM Students WHERE gender = @Gender AND section = @Section
+   SELECT student_id, first_name, last_name, birthday, email_address FROM Students WHERE gender = @Gender AND section = @Section
    SET @Count = @@ROWCOUNT
-   RETURN 1
+   RETURN 0
 END
 ```
-<p>As you can see I've set the <code>RETURN VALUE</code>, which is usually used to return the <i>Exit Code</i>, to <b>1</b>.<br>
-The reason I did it is to show you how to get and recognize each kind of output.<br>
-Now, let's execute the <i>Stored Procedure</i> and see how it works.</p>
+<p>Now, let's execute the <i>Stored Procedure</i> and see how it works.</p>
 
-*Execute StoredProcedure()
+*Execute <code>StoredProcedure()</code>
 ```C#
 string spSelectStudentsDetailsName = "spSelectStudentsDetailsByGenderAndSection";
 
 string genderToSelect  = "male";
 string sectionToSelect = "F";
 int studentsCount      = 0;
+int returnValue        = 0;
 
 SqlParameter[] spSelectStudentDetailsParameters = new SqlParameter[]{
    new SqlParameter("@ReturnValue", SqlDbType.Int) { Direction = ParameterDirection.ReturnValue },
@@ -46,5 +48,63 @@ SqlParameter[] spSelectStudentDetailsParameters = new SqlParameter[]{
    new SqlParameter("@Count", SqlDbType.Int) { Direction = ParameterDirection.Output }
 };
 
-IDataReader dataReader =
+DataTable studentsInSectionTable = new DataTable();
+IDataReader dataReader = Connector.StoredProcedure(DbParameters, spSelectStudentsDetailsName, spSelectStudentDetailsParameters);
+
+if (Connector.LastCommandSucceeded(DbParameters))
+{
+   studentsInSectionTable.Load(dataReader);
+   dataReader.Close();
+   returnValue   = spSelectStudentDetailsParameters[0].Value; // @ReturnValue | Value: 0
+   studentsCount = spSelectStudentDetailsParameters[3].Value; // @Count | Value: same value as studentsInSectionTable.Rows.Count
+}
+else
+   Console.WriteLine(Connector.LastException);
 ```
+<p>We've created a string that contains the <b>name</b> of the <i>Stored Procedure</i> that we are going to execute.<br>We've created a temporary table where we store retrieved data and we've set parameters.<br>
+As you may have noticed, once executed the command, the <code>Data Reader</code> has been closed.<br>
+Before getting <i>output values</i> we need to <b>close</b> the <code>Data Reader</code>, otherwise we won't get any value.</p>
+<h2>STORED PROCEDURE SINGLE VALUE</h2>
+<p>Let's say we want to know the section which has the highest number of male students in our school.<br>
+We could just execute a <code>Select()</code> but then we should read data from the <code>DataReader</code>.<br>
+Just like the <a href="https://github.com/Rodgan/Data-Connector-Manager/wiki/%231---Execute-a-Raw-Query#select-single-value">Raw Queries</a>,
+ there is a way to retrieve single value; <code>StoredProcedureSingleValue()</code>.</p>
+*Write Stored Procedure
+```SQL
+CREATE PROC spGetHighestNumberOfStudents
+   @Gender nvarchar(10),
+   @NumberOfStudents int OUTPUT
+AS
+BEGIN
+   SELECT section FROM Students WHERE gender = @Gender GROUP BY section ORDER BY COUNT(section) DESC
+   SELECT TOP 1 @NumberOfStudents = COUNT(section) FROM  Students WHERE gender = @Gender GROUP BY section ORDER BY COUNT(section) DESC
+   RETURN 0
+END
+```
+<p>By executing this <i>Stored Procedure</i> we will be able to get which section has the highest number of students and how many.<br>
+Let's see how.</p>
+
+*Execute <code>StoredProcedureSingleValue()</code>
+```C#
+string spGetHighestNumberOfStudentsName = "spGetHighestNumberOfStudents";
+
+string gender = "male";
+int numberOfStudents;
+
+SqlParameter[] spGetHighestNumberOfStudentsParameters = new SqlParameter[]{
+   new SqlParameter("@ReturnValue", SqlDbType.Int) { Direction = ParameterDirection.ReturnValue },
+   new SqlParameter("@Gender", gender),
+   new SqlParameter("@NumberOfStudents", SqlDbType.Int) { Direction = ParameterDirection.Output }
+};
+
+string section = Connector.StoredProcedureSingleValue(DbParameters, spGetHighestNumberOfStudentsName, spGetHighestNumberOfStudentsParameters).ToString();
+
+if (Connector.LastCommandSucceeded(DbParameters))
+{
+   numberOfStudents = Convert.ToInt32(spGetHighestNumberOfStudentsParameters[2].Value); // @NumberOfStudents
+   Console.WriteLine($"Section {section} has the highest number of {gender} students: {numberOfStudents}");
+}
+else
+   Console.WriteLine(Connector.LastException);
+```
+<p>We got the section from the value returned by <code>StoredProcedureSingleValue()</code> and the effective number of students from the output variable <code>@NumberOfStudents</code>.</p>
