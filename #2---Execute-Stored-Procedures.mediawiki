@@ -190,7 +190,7 @@ string spChangeStudentsDataName = "spChangeStudentsData";
 
 string email      = "mark.johnson2@gmail.com";
 string studentId  = "#38435_mark_johnson";
-string section    = "A";
+string section    = "B";
 
 string outputMessage;
 
