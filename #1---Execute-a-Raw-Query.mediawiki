@@ -13,10 +13,10 @@ Optionally we can also use a <code>ICollection<object></code> to pass parameters
 Since we're connecting to the server using <b>SQL Server Standard Security</b>, the type of collection we are going to use will be <code>SqlParameter</code>.<br>
 If we want to use a <code>List<SqlParameter></code> we <b>must</b> convert the list to an Array using <code>myList.ToArray()</code> before executing the query.</p>
 
-<p>Let's assume we want to get ID, First Name, Last Name, Date of birth and Email of our <b>male students</b> in a <b>specific class section</b>.<br></p>
+<p>Let's assume we want to get Student ID, First Name, Last Name, Date of birth and Email of our <b>male students</b> in a <b>specific class section</b>.<br></p>
 *Write the query
 ```C#
-string selectStudentsQuery = "SELECT id, first_name, last_name, birthday, email_address FROM Students WHERE gender = @ParamGender AND section = @ParamSection";
+string selectStudentsQuery = "SELECT student_id, first_name, last_name, birthday, email_address FROM Students WHERE gender = @ParamGender AND section = @ParamSection";
 ```
 <p>This is a simple <code>Select</code>.<br>
 As you can see, there are <b>2</b> variables named <code>@ParamGender</code> and <code>@ParamSection</code>.<br>
