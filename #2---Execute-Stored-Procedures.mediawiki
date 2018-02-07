@@ -117,7 +117,7 @@ For convenience we will use the same procedure for every command.</p>
 
 *Write Stored Procedure
 ```SQL
-ALTER PROC spChangeStudentsData
+CREATE PROC spChangeStudentsData
    @ActionType int,
    @StudentId nvarchar(50) = NULL,
    @FirstName nvarchar(50) = NULL,
