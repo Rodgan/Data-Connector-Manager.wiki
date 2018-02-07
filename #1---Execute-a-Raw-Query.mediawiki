@@ -11,7 +11,7 @@ Shortcuts will automatically set correct parameters to run specific type of comm
 <p>In order to perform a <b>Select()</b> we must create the string we want to execute.<br>
 Optionally we can also use <code>IEnumerable<object></code> to pass parameters to build a dynamic query.<br>
 Since we're connecting to the server using <b>SQL Server Standard Security</b>, the type of collection we are going to use will be <code>SqlParameter</code>.<br>
-We can pass either <code>Array[]</code> or <code>List<></code> to pass parameters. We are going to use <code>Array[]</code>.</p>
+We can use either <code>Array[]</code> or <code>List<></code> to pass parameters. We are going to use <code>Array[]</code>.</p>
 
 <p>Let's assume we want to get Student ID, First Name, Last Name, Date of birth and Email of our <b>male students</b> in a <b>specific class section</b>.<br></p>
 *Write the query
