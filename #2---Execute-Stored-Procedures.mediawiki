@@ -1,0 +1,34 @@
+<h1>Execute Stored Procedures</h1>
+<p>In the previous lesson we learnt how to <a href="https://github.com/Rodgan/Data-Connector-Manager/wiki/%231---Execute-a-Raw-Query">Execute a Raw Query</a> <br>
+Some say we better do not execute raw queries directly from the code.<br>
+So, now what?<br>
+<p>What we are going to do is to execute the previous <b>Raw Queries</b> using <b>Stored Procedures</b>.<br>
+There are <b>3 type of Stored Procedures</b> that can be executed using <b>DCM</b><br>
+# <code>StoredProcedure()</code> execute <code>ExecuteReader()</code> and returns <code>IDataReader</code>
+# <code>StoredProcedureSingleValue()</code> execute <code>ExecuteScalar()</code> and returns <code>object</code>
+# <code>StoredProcedureNonQuery()</code> execute <code>ExecuteNonQuery</code> and returns <code>Int32</code>
+</p>
+<p>For each type, there are <b>2 ways to get an output</b>
+# <code>RETURN VALUE</code>: by using <code>RETURN</code> in the <i>Stored Procedure</i> and retrieving the result by setting the <b>Parameter Direction</b> to <code>ParameterDirection.ReturnValue</code>
+# <code>OUPUT PARAMETER</code>: by setting parameters in the <i>Stored Procedure</i> as <code>OUTPUT</code> and retrieving results by setting the <b>Parameter Direction</b> to <code>ParameterDirection.Output</code>
+# <code>DATA READER</code>: Since <code>StoredProcedure()</code> executes <code>ExecuteReader()</code> it's possible to get a table like we were executing a <code>Select()</code></p>
+
+<h2>StoredProcedure</h2>
+*Write Stored Procedure with <code>RETURN VALUE</code>, <code>OUTPUT VALUE</code> and <code>TABLE</code>
+```SQL
+CREATE PROC spSelectStudentsDetails
+   @Gender nvarchar(10),
+   @Section nvarchar(5),
+   @Count int OUTPUT
+AS
+BEGIN
+   SELECT id, first_name, last_name, birthday, email_address FROM Students WHERE gender = @Gender AND section = @Section
+   SET @Count = @@ROWCOUNT
+   RETURN 1
+END
+```
+<p>As I mentioned before there is a specific type of <i>Stored Procedure</i> to get a single value; <code>StoredProcedureSingleValue()</code>.<br>
+The reason I wrote this procedure is to show you how to get each type of <i>output</i>.<br>
+Now, let's execute the <i>Stored Procedure</i> and see how it works.</p>
+
+*Execute StoredProcedure()
