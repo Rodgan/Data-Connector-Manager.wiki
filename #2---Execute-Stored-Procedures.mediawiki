@@ -2,7 +2,7 @@
 <p>In the previous lesson we learnt how to <a href="https://github.com/Rodgan/Data-Connector-Manager/wiki/%231---Execute-a-Raw-Query">Execute a Raw Query</a> <br>
 Some say we better do not execute raw queries directly from the code.<br>
 So, now what?<br>
-<p>What we are going to do is to execute the previous <b>Raw Queries</b> using <b>Stored Procedures</b>.<br>
+<p>What we are going to do is to execute the previous <b>Raw Queries</b> using <b>Stored Procedures</b> (or <b>SP</b>).<br>
 There are <b>3 type of Stored Procedures</b> that can be executed using <b>DCM</b><br>
 # <code>StoredProcedure()</code> execute <code>ExecuteReader()</code> and returns <code>IDataReader</code>
 # <code>StoredProcedureSingleValue()</code> execute <code>ExecuteScalar()</code> and returns <code>object</code>
@@ -16,7 +16,7 @@ There are <b>3 type of Stored Procedures</b> that can be executed using <b>DCM</
 <h2>StoredProcedure</h2>
 *Write Stored Procedure with <code>RETURN VALUE</code>, <code>OUTPUT VALUE</code> and <code>TABLE</code>
 ```SQL
-CREATE PROC spSelectStudentsDetails
+CREATE PROC spSelectStudentsDetailsByGenderAndSection
    @Gender nvarchar(10),
    @Section nvarchar(5),
    @Count int OUTPUT
@@ -27,8 +27,24 @@ BEGIN
    RETURN 1
 END
 ```
-<p>As I mentioned before there is a specific type of <i>Stored Procedure</i> to get a single value; <code>StoredProcedureSingleValue()</code>.<br>
-The reason I wrote this procedure is to show you how to get each type of <i>output</i>.<br>
+<p>As you can see I've set the <code>RETURN VALUE</code>, which is usually used to return the <i>Exit Code</i>, to <b>1</b>.<br>
+The reason I did it is to show you how to get and recognize each kind of output.<br>
 Now, let's execute the <i>Stored Procedure</i> and see how it works.</p>
 
 *Execute StoredProcedure()
+```C#
+string spSelectStudentsDetailsName = "spSelectStudentsDetailsByGenderAndSection";
+
+string genderToSelect  = "male";
+string sectionToSelect = "F";
+int studentsCount      = 0;
+
+SqlParameter[] spSelectStudentDetailsParameters = new SqlParameter[]{
+   new SqlParameter("@ReturnValue", SqlDbType.Int) { Direction = ParameterDirection.ReturnValue },
+   new SqlParameter("@Gender", genderToSelect),
+   new SqlParameter("@Section", sectionToSelect),
+   new SqlParameter("@Count", SqlDbType.Int) { Direction = ParameterDirection.Output }
+};
+
+IDataReader dataReader =
+```
