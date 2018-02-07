@@ -37,7 +37,7 @@ What we are going to do now, is to execute the query and store our data in a Dat
 *Create a DataTable and execute query
 ```C#
 DataTable maleStudentsInSectionATable = new DataTable();
-IDataReader dataReader = Connector.Select(DbParameters, selectStudentsQuery, selectStudentsParameters, maleStudentsInSectionATable);
+IDataReader dataReader = Connector.Select(DbParameters, selectStudentsQuery, selectStudentsParameters);
 
 if (Connector.LastCommandSucceeded(DbParameters))
      maleStudentsInSectionATable.Load(dataReader);
