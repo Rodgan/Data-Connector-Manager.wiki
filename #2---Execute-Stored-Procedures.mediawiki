@@ -122,7 +122,7 @@ CREATE PROC spChangeStudentsData
    @StudentId nvarchar(50) = NULL,
    @FirstName nvarchar(50) = NULL,
    @LastName nvarchar(50)  = NULL,
-   @BirthDay datetime	   = NULL,
+   @Birthday datetime	   = NULL,
    @Email nvarchar(50)	   = NULL,
    @Section nvarchar(10)   = NULL,
    @Gender nvarchar(10)    = NULL,
@@ -131,7 +131,7 @@ AS
 BEGIN
    IF @ActionType = 1
       BEGIN
-         INSERT INTO Students (student_id, first_name, last_name, birthday, email_address, section, gender) VALUES (@StudentId, @FirstName, @LastName, @BirthDay, @Email, @Section, @Gender)
+         INSERT INTO Students (student_id, first_name, last_name, birthday, email_address, section, gender) VALUES (@StudentId, @FirstName, @LastName, @Birthday, @Email, @Section, @Gender)
 	 SET @OutputMessage = 'Personal data added'
       END
    ELSE IF @ActionType = 2
@@ -151,7 +151,7 @@ END
 ```C#
 string spChangeStudentsDataName = "spChangeStudentsData";
 
-DateTime birthDay = DateTime.Parse("01/15/1988");
+DateTime birthday = DateTime.Parse("01/15/1988");
 string firstName  = "Richard";
 string lastName= "Morin";
 string email= "richard.morin@gmail.com";
@@ -166,7 +166,7 @@ SqlParameter[] spInsertStudentsDataParameters = new SqlParameter[]{
    new SqlParameter("@StudentId", studentId),
    new SqlParameter("@FirstName", firstName),
    new SqlParameter("@LastName", lastName),
-   new SqlParameter("@BirthDay", birthDay),
+   new SqlParameter("@Birthday", birthday),
    new SqlParameter("@Email", email),
    new SqlParameter("@Section", section),
    new SqlParameter("@Gender", gender),
