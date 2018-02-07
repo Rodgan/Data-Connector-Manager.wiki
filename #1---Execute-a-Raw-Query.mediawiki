@@ -94,7 +94,7 @@ SqlParameter[] insertNewStudentParameters = new SqlParameter[]{
    new SqlParameter("@ParamEmail", email)
 };
 
-var insertedRows = Connector.Insert(DbParameters, insertNewStudentQuery, insertNewStudendParameters);
+int insertedRows = Connector.Insert(DbParameters, insertNewStudentQuery, insertNewStudendParameters);
 
 if (insertedRows != -1)
    Console.WriteLine("Personal data added successfully");
@@ -104,3 +104,48 @@ else
 <p>We wrote a specific query to insert a new student in our database, we've created and set parameters and then we called <code>Insert()</code> method to perform the <i>Insert query</i>.<br>
 As you noticed, to tell if command executed succeeded, we used <code>if (insertedRows != -1)</code>.<br>
 <b>Insert, Update and Delete</b> methods will <b>always</b> returns <b>-1</b> if command <b>fails</b>.</p>
+
+<h2>UPDATE</h2>
+<p>One of our student has been transferred to another section. We need to change the values in the table.<br>
+In order to do this, we will use <code>Update()</code>.</p>
+*Write the query, create parameters and execute query
+```C#
+string updateStudentSectionQuery = "UPDATE Students SET section = @ParamNewSection WHERE id = @ParamStudentId";
+string studentId  = "#31546_david_johnson";
+string newSection = "H";
+
+SqlParameter[] updateStudentSectionParameters = new SqlParameter[]{
+   new SqlParameter("@ParamNewSection", newSection),
+   new SqlParameter("@ParamStudentId", studentId)
+};
+
+int updatedRows = Connector.Update(DbParameters, updateStudentSectionQuery, updateStudentSectionParameters);
+
+if (updatedRows != -1)
+   Console.WriteLine("Personal data updated successfully");
+else
+   Console.WriteLine(Connector.LastException);
+```
+<p>As we did for the <code>Insert()</code> command, we wrote the query, we created parameters and then executed the query.<br>
+We checked if command succeeded by checking the value that the method returned, then we printed the result.</p>
+
+<h2>DELETE</h2>
+<p>What if one of our students was transferred to another school? We should remove his personal data from our database.<br>
+The <code>Delete()</code> command will help us doing it.</p>
+*Write the query, create parameters and execute query
+```C#
+string deleteStudentQuery = "DELETE FROM Students WHERE id = @ParamStudentId";
+string studentId  = "#34829_mark_cobb";
+
+SqlParameter[] deleteStudentParameters = new SqlParameter[]{
+   new SqlParameter("@ParamStudentId", studentId)
+};
+
+int deletedRows = Connector.Delete(DbParameters, deleteStudentQuery, deleteStudentParameters);
+
+if (deletedRows != -1)
+   Console.WriteLine("Personal data deleted successfully");
+else
+   Console.WriteLine(Connector.LastException);
+```
+<p>Now you know how to <b>Execute a Raw Query</b>!</p>
