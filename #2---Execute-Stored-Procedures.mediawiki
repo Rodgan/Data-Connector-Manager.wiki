@@ -8,7 +8,7 @@ There are <b>3 type of Stored Procedures</b> that can be executed using <b>DCM</
 # <code>StoredProcedureSingleValue()</code> execute <code>ExecuteScalar()</code> and returns <code>object</code>
 # <code>StoredProcedureNonQuery()</code> execute <code>ExecuteNonQuery</code> and returns <code>Int32</code>
 </p>
-<p>For each type, there are <b>2 ways to get an output</b>
+<p>For each type, there are at least <b>2 ways to get an output</b>
 # <code>RETURN VALUE</code>: by using <code>RETURN</code> in the <i>Stored Procedure</i> and retrieving the result by setting the <b>Parameter Direction</b> to <code>ParameterDirection.ReturnValue</code>
 # <code>OUPUT PARAMETER</code>: by setting parameters in the <i>Stored Procedure</i> as <code>OUTPUT</code> and retrieving results by setting the <b>Parameter Direction</b> to <code>ParameterDirection.Output</code>
 # <code>DATA READER</code>: Since <code>StoredProcedure()</code> executes <code>ExecuteReader()</code> it's possible to get a table like we were executing a <code>Select()</code></p>
@@ -69,6 +69,7 @@ Before getting <i>output values</i> we need to <b>close</b> the <code>Data Reade
 We could just execute a <code>Select()</code> but then we should read data from the <code>DataReader</code>.<br>
 Just like the <a href="https://github.com/Rodgan/Data-Connector-Manager/wiki/%231---Execute-a-Raw-Query#select-single-value">Raw Queries</a>,
  there is a way to retrieve single value; <code>StoredProcedureSingleValue()</code>.</p>
+
 *Write Stored Procedure
 ```SQL
 CREATE PROC spGetHighestNumberOfStudents
@@ -108,3 +109,133 @@ else
    Console.WriteLine(Connector.LastException);
 ```
 <p>We got the section from the value returned by <code>StoredProcedureSingleValue()</code> and the effective number of students from the output variable <code>@NumberOfStudents</code>.</p>
+
+<h2>STORED PROCEDURE NON QUERY</h2>
+<p>For the moment we <i>selected</i> data but we can also <i>insert, update or delete</i> using <i>Stored Procedures</i>.<br>
+Specifically, we are going to use <code>StoredProcedureNonQuery()</code>.<br>
+For convenience we will use the same procedure for every command.</p>
+
+*Write Stored Procedure
+```SQL
+ALTER PROC spChangeStudentsData
+   @ActionType int,
+   @StudentId nvarchar(50) = NULL,
+   @FirstName nvarchar(50) = NULL,
+   @LastName nvarchar(50)  = NULL,
+   @BirthDay datetime	   = NULL,
+   @Email nvarchar(50)	   = NULL,
+   @Section nvarchar(10)   = NULL,
+   @Gender nvarchar(10)    = NULL,
+   @OutputMessage nvarchar(100) = NULL OUTPUT
+AS
+BEGIN
+   IF @ActionType = 1
+      BEGIN
+         INSERT INTO Students (student_id, first_name, last_name, birthday, email_address, section, gender) VALUES (@StudentId, @FirstName, @LastName, @BirthDay, @Email, @Section, @Gender)
+	 SET @OutputMessage = 'Personal data added'
+      END
+   ELSE IF @ActionType = 2
+      BEGIN 
+         UPDATE Students SET section = @Section, email_address = @Email WHERE student_id = @StudentId
+	 SET @OutputMessage = 'Personal data updated'
+      END
+   ELSE IF @ActionType = 3
+      BEGIN
+         DELETE FROM Students WHERE student_id = @StudentId
+         SET @OutputMessage = 'Personal data deleted'
+      END
+   RETURN 0
+END
+```
+*Execute <code>StoredProcedureNonQuery()</code> and <code>Insert</code> new personal data
+```C#
+string spChangeStudentsDataName = "spChangeStudentsData";
+
+DateTime birthDay = DateTime.Parse("01/15/1988");
+string firstName  = "Richard";
+string lastName= "Morin";
+string email= "richard.morin@gmail.com";
+string studentId  = "#39001_richard_morin";
+string section = "A";
+string gender  = "male";
+string outputMessage;
+
+SqlParameter[] spInsertStudentsDataParameters = new SqlParameter[]{
+   new SqlParameter("@ReturnValue", SqlDbType.Int) { Direction =  ParameterDirection.ReturnValue },
+   new SqlParameter("@ActionType", 1),
+   new SqlParameter("@StudentId", studentId),
+   new SqlParameter("@FirstName", firstName),
+   new SqlParameter("@LastName", lastName),
+   new SqlParameter("@BirthDay", birthDay),
+   new SqlParameter("@Email", email),
+   new SqlParameter("@Section", section),
+   new SqlParameter("@Gender", gender),
+   new SqlParameter("@OutputMessage", SqlDbType.NVarChar, 100) { Direction = ParameterDirection.Output }
+};
+
+int insertedRows = Connector.StoredProcedureNonQuery(DbParameters, spChangeStudentsDataName, spInsertStudentsDataParameters);
+
+if (insertedRows != -1)
+{
+   outputMessage = spInsertStudentsDataParameters[9].Value.ToString(); // @OutputMessage
+   Console.WriteLine(outputMessage);
+}
+else
+   Console.WriteLine(Connector.LastException);
+```
+
+*Execute <code>StoredProcedureNonQuery()</code> and <code>Update</code> personal data
+```C#
+string spChangeStudentsDataName = "spChangeStudentsData";
+
+string email      = "mark.johnson2@gmail.com";
+string studentId  = "#38435_mark_johnson";
+string section    = "A";
+
+string outputMessage;
+
+SqlParameter[] spUpdateStudentsDataParameters = new SqlParameter[]{
+   new SqlParameter("@ReturnValue", SqlDbType.Int) { Direction =  ParameterDirection.ReturnValue },
+   new SqlParameter("@ActionType", 2),
+   new SqlParameter("@StudentId", studentId),
+   new SqlParameter("@Email", email),
+   new SqlParameter("@Section", section),
+   new SqlParameter("@OutputMessage", SqlDbType.NVarChar, 100) { Direction = ParameterDirection.Output }
+};
+
+int updatedRows = Connector.StoredProcedureNonQuery(DbParameters, spChangeStudentsDataName, spUpdateStudentsDataParameters);
+
+if (updatedRows != -1)
+{
+   outputMessage = spUpdateStudentsDataParameters[5].Value.ToString(); // @OutputMessage
+   Console.WriteLine(outputMessage);
+}
+else
+   Console.WriteLine(Connector.LastException);
+```
+
+*Execute <code>StoredProcedureNonQuery()</code> and <code>Delete</code> personal data
+```C#
+string spChangeStudentsDataName = "spChangeStudentsData";
+
+string studentId  = "#38436_david_cobb";
+
+string outputMessage;
+
+SqlParameter[] spDeleteStudentsDataParameters = new SqlParameter[]{
+   new SqlParameter("@ReturnValue", SqlDbType.Int) { Direction =  ParameterDirection.ReturnValue },
+   new SqlParameter("@ActionType", 3),
+   new SqlParameter("@StudentId", studentId),
+   new SqlParameter("@OutputMessage", SqlDbType.NVarChar, 100) { Direction = ParameterDirection.Output }
+};
+
+int deletedRows = Connector.StoredProcedureNonQuery(DbParameters, spChangeStudentsDataName, spDeleteStudentsDataParameters);
+
+if (deletedRows != -1)
+{
+   outputMessage = spDeleteStudentsDataParameters[3].Value.ToString(); // @OutputMessage
+   Console.WriteLine(outputMessage);
+}
+else
+   Console.WriteLine(Connector.LastException);
+```
