@@ -2,8 +2,63 @@
 <p>We learnt how to <a href="https://github.com/Rodgan/Data-Connector-Manager/wiki/%231---Execute-a-Raw-Query">Execute a Raw Query</a> and <a href="https://github.com/Rodgan/Data-Connector-Manager/wiki/%232---Execute-Stored-Procedures">Execute Stored Procedures</a> using variables to pass values.<br>
 Let's suppose we have a <code>DataTable</code> which contains our students and we would like to execute <code>Insert()</code>, <code>Update()</code> and <code>Delete()</code> based on local table changes.<br>
 Writing a query for each value is, obviously, a bad idea.<br>
-Reading values one by one with a loop to make changes, maybe? We could, but there is a much easier way to do that.<br>
+Reading values one by one with a loop to make changes, maybe? We could, but there is a much easier way to do that;<br>
 <b>Command Builders</b>.</p>
 <p>There are <b>5 methods</b> we must know to use <i>Command Builders</i>:
-# <code>SetBuildCommandsAsRawQueries()</code> to treat <i>Command Builders</i> as <i>Raw Queries</i>
-# <code>SetBuildCommandsAsStoredProcedures()</code> to treat <i>Command Builders</i> as <i>Stored Procedures</i></p>
+# <code>SetBuildCommandsAsRawQueries()</code> to use <i>Command Builders</i> as <i>Raw Queries</i>
+# <code>SetBuildCommandsAsStoredProcedures()</code> to use <i>Command Builders</i> as <i>Stored Procedures</i>
+# <code>BuildInsertCommand()</code> will perform automatically <code>Insert()</code>, based on local table changes
+# <code>BuildUpdateCommand()</code> will perform automatically <code>Update()</code>, based on local table changes
+# <code>BuildDeleteCommand()</code> will perform automatically <code>Delete()</code>, based on local table changes
+</p>
+<p>To show you how to use <i>Command Builders</i>, we are going to create a simple <code>DataTable</code>.<br>
+Then we will see how to make changes on <i>SQL Table</i>, based on our local table changes.</p>
+*Create <code>DataTable</code> based on <code>SQL Students Table</code>
+```C#
+DataTable StudentsTable = new DataTable("Students");
+
+StudentsTable.Columns.AddRange(new DataColumn[] {
+   new DataColumn("StudentId", typeof(string)),
+   new DataColumn("FirstName", typeof(string)),
+   new DataColumn("LastName", typeof(string)),
+   new DataColumn("Birthday", typeof(DateTime)),
+   new DataColumn("Email", typeof(string)),
+   new DataColumn("Section", typeof(string)),
+   new DataColumn("Gender", typeof(string))
+});
+```
+
+<h2>BUILD INSERT COMMAND</h2>
+<p>To execute <code>BuildInsertCommand()</code>, the rows we want to add to the <i>SQL Table</i> <b>must</b> have <code>RowState</code> property set on <code>DataRowState.Added</code>.<br>
+Adding a new row will <b>automatically</b> set the property to <code>DataRowState.Added</code>.<br>
+If row already exists, we can force the state <b>manually</b>.</p>
+*Add a new row
+```C#
+DataRow newStudentRow      = StudentsTable.NewRow(); // Create a new row
+
+newStudentRow["StudentId"] = "#39002_mark_miller";
+newStudentRow["FirstName"] = "Mark";
+newStudentRow["LastName"]  = "Miler";
+newStudentRow["Birthday"]  = "09/17/1993";
+newStudentRow["Email"]     = "mark.miller@gmail.com";
+newStudentRow["Section"]   = "H";
+newStudentRow["Gender"]    = "male";
+
+StudentsTable.Rows.Add(newStudentRow); // Add the new row
+```
+*Set property to <code>DataRowState.Added</code> manually
+```C#
+DataRow studentRow = StudentsTable.Rows[0];
+studentRow.AcceptChanges();
+studentRow.SetAdded();
+```
+
+<p>Now, let's see how to execute <code>BuildInsertCommand()</code> to add our new rows to the <code>SQL Table</code></p>
+*Build a <code>Raw Query</code>
+```C#
+string insertNewStudentQuery = "INSERT INTO Students (student_id, first_name, last_name, birthday, email_address, section, gender) VALUES (@ParamStudentId, @ParamFirstName, @ParamLastName, @ParamBirthDay, @ParamEmail, @ParamSection, @ParamGender)";
+
+SqlParameter[] buildInsertQueryParameters = new SqlParameter[]{
+
+};
+```
