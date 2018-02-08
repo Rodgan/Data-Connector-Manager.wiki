@@ -56,9 +56,34 @@ studentRow.SetAdded();
 <p>Now, let's see how to execute <code>BuildInsertCommand()</code> to add our new rows to the <code>SQL Table</code></p>
 *Build a <code>Raw Query</code>
 ```C#
-string insertNewStudentQuery = "INSERT INTO Students (student_id, first_name, last_name, birthday, email_address, section, gender) VALUES (@ParamStudentId, @ParamFirstName, @ParamLastName, @ParamBirthDay, @ParamEmail, @ParamSection, @ParamGender)";
+string insertNewStudentQuery = "INSERT INTO Students (student_id, first_name, last_name, birthday, email_address, section, gender) VALUES (@PStudentId, @PFirstName, @PLastName, @PBirthday, @PEmail, @PSection, @PGender)";
 
 SqlParameter[] buildInsertQueryParameters = new SqlParameter[]{
-
+   new SqlParameter("@PStudentId", SqlDbType.NVarChar, 50, "StudentId"),
+   new SqlParameter("@PFirstName", SqlDbType.NVarChar, 50, "FirstName"),
+   new SqlParameter("@PLastName", SqlDbType.NVarChar, 50, "LastName"),
+   new SqlParameter("@PBirthday", SqlDbType.DateTime, 50, "Birthday"),
+   new SqlParameter("@PEmail", SqlDbType.NVarChar, 50, "Email"),
+   new SqlParameter("@PSection", SqlDbType.NVarChar, 50, "Section"),
+   new SqlParameter("@PGender", SqlDbType.NVarChar, 50, "Gender")
 };
+
+Connector.SetBuildCommandAsRawQuery();
+int insertedRows = Connector.BuildInsertCommand(DbParameters, insertNewStudentQuery, buildInsertQueryParameters, StudentsTable);
+
+if (insertedRows != -1)
+   Console.WriteLine($"{insertedRows} rows added");
+else
+   Console.WriteLine(Connector.LastException);
 ```
+<p>As we always do, we wrote the query and we've created the parameters.<br>
+We've executed the <code>SetBuildCommandAsRawQuery()</code> to read the string as a <i>Raw Query</i> and not as a <i>Stored Procedure</i>.<br>
+When we call <code>BuildInsertCommand()</code> we must specify the local table we want to get data from.</p>
+
+<p>As you may have noticed, there are many different variables. Let's take <code>Student ID</code> field as example.<br>
+I wrote variables this way to make it easier to understand, but we can name them as we want.<br>
+This variable is written in <b>3 different ways</b>:
+# <code>student_id</code> is the field name in the <code>SQL Table</code>
+# <code>StudentId</code> is the field name in the local <code>DataTable</code>
+# <code>@PStudentId</code> is the <b>parameter</b> name</p>
+<p>Now, let's try to use the <a href="https://github.com/Rodgan/Data-Connector-Manager/wiki/%232---Execute-Stored-Procedures#stored-procedure-non-query">Stored Procedure</a> we've created in the previous lesson, to insert all our new data.</p>
