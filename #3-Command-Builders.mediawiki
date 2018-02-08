@@ -1,4 +1,4 @@
-<h1>Command Builder</h1>
+<h1>Command Builders</h1>
 <p>We learnt how to <a href="https://github.com/Rodgan/Data-Connector-Manager/wiki/%231---Execute-a-Raw-Query">Execute a Raw Query</a> and <a href="https://github.com/Rodgan/Data-Connector-Manager/wiki/%232---Execute-Stored-Procedures">Execute Stored Procedures</a> using variables to pass values.<br>
 Let's suppose we have a <code>DataTable</code> which contains our students and we would like to execute <code>Insert()</code>, <code>Update()</code> and <code>Delete()</code> based on local table changes.<br>
 Writing a query for each value is, obviously, a bad idea.<br>
