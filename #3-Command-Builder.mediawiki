@@ -56,9 +56,9 @@ studentRow.SetAdded();
 <p>Now, let's see how to execute <code>BuildInsertCommand()</code> to add our new rows to the <code>SQL Table</code></p>
 *Build a <code>Raw Query</code>
 ```C#
-string insertNewStudentQuery = "INSERT INTO Students (student_id, first_name, last_name, birthday, email_address, section, gender) VALUES (@PStudentId, @PFirstName, @PLastName, @PBirthday, @PEmail, @PSection, @PGender)";
+string buildStudentRawQuery = "INSERT INTO Students (student_id, first_name, last_name, birthday, email_address, section, gender) VALUES (@PStudentId, @PFirstName, @PLastName, @PBirthday, @PEmail, @PSection, @PGender)";
 
-SqlParameter[] buildInsertQueryParameters = new SqlParameter[]{
+SqlParameter[] buildInsertRawQueryParameters = new SqlParameter[]{
    new SqlParameter("@PStudentId", SqlDbType.NVarChar, 50, "StudentId"),
    new SqlParameter("@PFirstName", SqlDbType.NVarChar, 50, "FirstName"),
    new SqlParameter("@PLastName", SqlDbType.NVarChar, 50, "LastName"),
@@ -69,7 +69,7 @@ SqlParameter[] buildInsertQueryParameters = new SqlParameter[]{
 };
 
 Connector.SetBuildCommandAsRawQuery();
-int insertedRows = Connector.BuildInsertCommand(DbParameters, insertNewStudentQuery, buildInsertQueryParameters, StudentsTable);
+int insertedRows = Connector.BuildInsertCommand(DbParameters, buildInsertNewStudentRawQuery, buildInsertRawQueryParameters , StudentsTable);
 
 if (insertedRows != -1)
    Console.WriteLine($"{insertedRows} rows added");
@@ -86,4 +86,35 @@ This variable is written in <b>3 different ways</b>:
 # <code>student_id</code> is the field name in the <code>SQL Table</code>
 # <code>StudentId</code> is the field name in the local <code>DataTable</code>
 # <code>@PStudentId</code> is the <b>parameter</b> name</p>
+
 <p>Now, let's try to use the <a href="https://github.com/Rodgan/Data-Connector-Manager/wiki/%232---Execute-Stored-Procedures#stored-procedure-non-query">Stored Procedure</a> we've created in the previous lesson, to insert all our new data.</p>
+*Build a <code>Stored Procedure</code>
+```C#
+string buildInsertCommandStoredProcedureName = "spChangeStudentsData";
+
+SqlParameter[] buildInsertCommandStoredProcedureParameters = new SqlParameter[] {
+   new SqlParameter("@ReturnValue", SqlDbType.Int) { Direction =  ParameterDirection.ReturnValue },
+   new SqlParameter("@ActionType", 1),
+   new SqlParameter("@StudentId", SqlDbType.NVarChar, 50, "StudentId"),
+   new SqlParameter("@FirstName", SqlDbType.NVarChar, 50, "FirstName"),
+   new SqlParameter("@LastName", SqlDbType.NVarChar, 50, "LastName"),
+   new SqlParameter("@Birthday", SqlDbType.DateTime, 50, "Birthday"),
+   new SqlParameter("@Email", SqlDbType.NVarChar, 50, "Email"),
+   new SqlParameter("@Section", SqlDbType.NVarChar, 50, "Section"),
+   new SqlParameter("@Gender", SqlDbType.NVarChar, 50, "Gender"),
+   new SqlParameter("@OutputMessage", SqlDbType.NVarChar, 100) { Direction = ParameterDirection.Output }
+};
+
+Connector.SetBuildCommandAsStoredProcedure();
+int insertedRows = Connector.BuildInsertCommand(DbParameters, buildInsertCommandStoredProcedureName, buildInsertCommandStoredProcedureParameters, StudentsTable);
+
+if (Connector.LastCommandSucceeded(DbParameters))
+{
+   outputMessage = buildInsertCommandStoredProcedureParameters[9].Value.ToString();
+   Console.WriteLine(outputMessage);
+}
+else
+   Console.WriteLine(Connector.LastException);
+```
+<p>Differently from the previous example, variables are named exactly how they are in the <i>Stored Procedure</i>.<br>
+The only variable that can be named as we want is <code>@ReturnValue</code> because is not a parameter we specified.<br>Also, we used the method <code>SetBuildCommandAsStoredProcedure()</code>.</p>
