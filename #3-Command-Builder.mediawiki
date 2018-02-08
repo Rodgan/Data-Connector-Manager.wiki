@@ -56,7 +56,7 @@ studentRow.SetAdded();
 <p>Now, let's see how to execute <code>BuildInsertCommand()</code> to add our new rows to the <code>SQL Table</code></p>
 *Build a <code>Raw Query</code>
 ```C#
-string buildStudentRawQuery = "INSERT INTO Students (student_id, first_name, last_name, birthday, email_address, section, gender) VALUES (@PStudentId, @PFirstName, @PLastName, @PBirthday, @PEmail, @PSection, @PGender)";
+string buildInsertNewStudentRawQuery = "INSERT INTO Students (student_id, first_name, last_name, birthday, email_address, section, gender) VALUES (@PStudentId, @PFirstName, @PLastName, @PBirthday, @PEmail, @PSection, @PGender)";
 
 SqlParameter[] buildInsertRawQueryParameters = new SqlParameter[]{
    new SqlParameter("@PStudentId", SqlDbType.NVarChar, 50, "StudentId"),
@@ -121,5 +121,111 @@ The only variable that can be named as we want is <code>@ReturnValue</code> beca
 
 <h2>BUILD UPDATE COMMAND</h2>
 <p>
-<b>Remember</b>: <code>BuildUpdateCommand()</code> <u>will throw an <i>Exception</i> if one or more records will not be found in the</u> <code>SQL Table</code></p>
-<p>To execute <code>BuildUpdateCommand()</code>, the rows we want to <i>update</i> in the <i>SQL Table</i> <b>must</b> have <code>RowState</code> property set on <code>DataRowState.Modified</code>.</p>
+<b>Remember</b>: <code>BuildUpdateCommand()</code> <u>will throw <i>Exception: Concurrency Violation</i> if one or more records will not be found in the</u> <code>SQL Table</code></p>
+<p>To execute <code>BuildUpdateCommand()</code>, the rows we want to <i>update</i> in the <i>SQL Table</i> <b>must</b> have <code>RowState</code> property set on <code>DataRowState.Modified</code>.<br>
+Modifying a row <b>will not</b> set automatically the property on <code>DataRowState.Modified</code>. We need to set it manually.</p>
+
+*Set row as modified
+```C#
+DataRow studentRow = StudentsTable.Rows[0];
+studentRow.AcceptChanges();
+studentRow.SetModified();
+```
+*Build a <code>Raw Query</code>
+```C#
+string buildUpdateStudentsRawQuery = "UPDATE Students SET section = @PSection, email_address = @PEmail WHERE student_id = @PStudentId";
+
+SqlParameter[] buildUpdateStudentsRawQueryParameters = new SqlParameter[]{
+   new SqlParameter("@PSection", SqlDbType.NVarChar, 50, "Section"),
+   new SqlParameter("@PEmail", SqlDbType.NVarChar, 50, "Email"),
+   new SqlParameter("@PStudentId", SqlDbType.NVarChar, 50, "StudentId")
+};
+
+Connector.SetBuildCommandAsRawQuery();
+int updatedRows = Connector.BuildUpdateCommand(DbParameters, buildUpdateStudentsRawQuery, buildUpdateStudentsRawQueryParameters, StudentsTable);
+
+if (updatedRows != -1)
+   Console.WriteLine($"{updatedRows} rows updated");
+else
+   Console.WriteLine(Connector.LastException);
+```
+
+*Build a <code>Stored Procedure</code>
+```C#
+string buildUpdateStudentsStoredProcedureName = "spChangeStudentsData";
+
+SqlParameter[] buildUpdateStudentsStoredProcedureParameters = new SqlParameter[]{
+   new SqlParameter("@ReturnValue", SqlDbType.Int) { Direction =  ParameterDirection.ReturnValue },
+   new SqlParameter("@ActionType", 2),
+   new SqlParameter("@StudentId", SqlDbType.NVarChar, 50, "StudentId"),
+   new SqlParameter("@Email", SqlDbType.NVarChar, 50, "Email"),
+   new SqlParameter("@Section", SqlDbType.NVarChar, 50, "Section"),
+   new SqlParameter("@OutputMessage", SqlDbType.NVarChar, 100) { Direction = ParameterDirection.Output }
+};
+
+Connector.SetBuildCommandAsStoredProcedure();
+int updatedRows = Connector.BuildUpdateCommand(DbParameters, buildUpdateStudentsStoredProcedureName, buildUpdateStudentsStoredProcedureParameters, StudentsTable);
+
+if (updatedRows != -1)
+{
+   outputMessage = buildUpdateStudentsStoredProcedureParameters[5].Value.ToString();
+   Console.WriteLine(outputMessage);
+}
+else
+   Console.WriteLine(Connector.LastException);
+```
+<p><b>Note</b>: if you bind the <code>DataTable</code> to a <code>DataGridView</code> and you <i>update</i> data directly from the <code>DataGridView</code>, the <code>RowState</code> property will be <b>automatically</b> set on <code>DataRowState.Modified</code>.</p>
+<h2>BUILD DELETE COMMAND</h2>
+<p>
+<b>Remember</b>: <code>BuildDeleteCommand()</code> <u>will throw <i>Exception: Concurrency Violation</i> if one or more records will not be found in the</u> <code>SQL Table</code></p>
+<p>To execute <code>BuildDeleteCommand()</code>, the rows we want to <i>delete</i> in the <i>SQL Table</i> <b>must</b> have <code>RowState</code> property set on <code>DataRowState.Deleted</code>.<br>
+As we did for <code>BuildInsertCommand()</code> and <code>BuildUpdateCommand()</code> we can set the property manually.</p>
+
+*Delete a row
+```C#
+DataRow studentRow = StudentsTable.Rows[0];
+studentRow.AcceptChanges();
+studentRow.Delete();
+```
+*Build a <code>Raw Query</code>
+```C#
+string buildDeleteStudentsRawQuery = "DELETE FROM Students WHERE student_id = @PStudentId";
+
+SqlParameter[] buildDeleteStudentsRawQueryParameters = new SqlParameter[]{
+   new SqlParameter("@PStudentId", SqlDbType.NVarChar, 50, "StudentId"),
+};
+
+Connector.SetBuildCommandAsRawQuery();
+int deletedRows = Connector.BuildDeleteCommand(DbParameters, buildDeleteStudentsRawQuery, buildDeleteStudentsRawQueryParameters, StudentsTable);
+
+if (deletedRows != -1)
+{
+   Console.WriteLine($"{deletedRows} rows deleted");
+}
+else
+   Console.WriteLine(Connector.LastException);
+```
+
+*Build a <code>Stored Procedure</code>
+```C#
+string buildDeleteStudentsStoredProcedureName = "spChangeStudentsData";
+
+SqlParameter[] buildDeleteStudentsStoredProcedureParameters = new SqlParameter[]{
+   new SqlParameter("@ReturnValue", SqlDbType.Int) { Direction =  ParameterDirection.ReturnValue },
+   new SqlParameter("@ActionType", 3),
+   new SqlParameter("@StudentId", SqlDbType.NVarChar, 50, "StudentId"),
+   new SqlParameter("@OutputMessage", SqlDbType.NVarChar, 100) { Direction = ParameterDirection.Output }
+};
+
+Connector.SetBuildCommandAsStoredProcedure();
+int deletedRows = Connector.BuildDeleteCommand(DbParameters, buildDeleteStudentsStoredProcedureName, buildDeleteStudentsStoredProcedureParameters, StudentsTable);
+
+if (deletedRows != -1)
+{
+   outputMessage = buildDeleteStudentsStoredProcedureParameters[3].Value.ToString();
+   Console.WriteLine(outputMessage);
+}
+else
+   Console.WriteLine(Connector.LastException);
+```
+<p><b>Note</b>: if you bind the <code>DataTable</code> to a <code>DataGridView</code> and you <i>delete</i> data directly from the <code>DataGridView</code>, the <code>RowState</code> property will be <b>automatically</b> set on <code>DataRowState.Deleted</code>.</p>
