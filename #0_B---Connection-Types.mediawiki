@@ -1,0 +1,116 @@
+<h1>Connection Types</h1>
+<p><b>DCM Library</b> provides an easy way to connect to different data sources.<br>
+In order to do that we need to set the correct <b>Database Connection Parameters</b> and select the right <b>Connection Type</b>.<br>
+
+<p>As we did in <a href="https://github.com/Rodgan/Data-Connector-Manager/wiki/%230_A---Initialization-and-Connection">#0_A Initialization and Connection</a>, we need to declare the <code>DataConnector</code> and the <code>DatabaseConnectionParameters</code>.</p>
+
+*Create <code>DataConnector</code> and <code>DatabaseConnectionParameters</code>
+```C#
+DataConnector Connector = new DataConnector();
+DatabaseConnectionParameters DbParameters = new DatabaseConnectionParameters();
+```
+<p>Here below you will find all <i>Connection Types</i> and their settings.</p>
+
+<h2>SQL Server</h2>
+*Standard Login - <code>SQLServer_StandardSecurity</code>
+```C#
+DbParameters.Server   = "myServer";
+DbParameters.Database = "myDatabase"; // add a backslash after the name to specify the instance name
+DbParameters.UserId   = "myUsername";
+DbParameters.Password = "myPassword";
+
+Connector.ConnectToDatabase(DbParameters, DataConnectionType.SQLServer_StandardSecurity);
+```
+*Trusted Connection - <code>SQLServer_TrustedConnection</code>
+```C#
+DbParameters.Server   = "myServer";
+DbParameters.Database = "myDatabase";
+
+Connector.ConnectToDatabase(DbParameters, DataConnectionType.SQLServer_TrustedConnection);
+```
+
+*Connect through IP And Port and use Standard Login - <code>SQLServer_StandardSecurity_UseIpAddressAndPort</code>
+```C#
+DbParameters.Server   = "127.0.0.1";
+DbParameters.Port     = 1433;
+DbParameters.Database = "myDatabase";
+DbParameters.UserId   = "myUsername";
+DbParameters.Password = "myPassword";
+
+Connector.ConnectToDatabase(DbParameters, DataConnectionType.SQLServer_StandardSecurity_UseIpAddressAndPort);
+```
+
+<h2>MySQL</h2>
+*Standard Connection - <code>MySQL_StandardConnection</code>
+```C#
+DbParameters.Server   = "127.0.0.1";
+DbParameters.Database = "myDatabase";
+DbParameters.UserId   = "myUsername";
+DbParameters.Password = "myPassword";
+
+Connector.ConnectToDatabase(DbParameters, DataConnectionType.MySQL_StandardConnection);
+```
+
+*Standard Connection with Port number - <code>MySQL_ServerAndPortConnection</code>
+```C#
+DbParameters.Server   = "127.0.0.1";
+DbParameters.Port     = 3306;
+DbParameters.Database = "myDatabase";
+DbParameters.UserId   = "myUsername";
+DbParameters.Password = "myPassword";
+
+Connector.ConnectToDatabase(DbParameters, DataConnectionType.MySQL_ServerAndPortConnection);
+```
+
+<h2>ODBC</h2>
+
+*Trusted Connection - <code>ODBC_TrustedConnection</code>
+```C#
+DbParameters.DSN = "myDsn";
+
+Connector.ConnectToDatabase(DbParameters, DataConnectionType.ODBC_TrustedConnection);
+```
+
+*Standard Login - <code>ODBC_StandardLogin</code>
+```C#
+DbParameters.DSN      = "myDsn";
+DbParameters.UserId   = "myUsername";
+DbParameters.Password = "myPassword";
+
+Connector.ConnectToDatabase(DbParameters, DataConnectionType.ODBC_StandardLogin);
+```
+
+<h2>OleDB (Access)</h2>
+
+* Open <b>.accdb</b> files using Standard Security - <code>Access_ACE_OLEDB12_StandardSecurity</code>
+```C#
+DbParameters.FilePath = "myAccessDatabase.accdb";
+
+Connector.ConnectToDatabase(DbParameters, DataConnectionType.Access_ACE_OLEDB12_StandardSecurity);
+```
+
+*Open <b>.accdb</b> files using Password ( <b>ONLY LEGACY ENCRYPTION</b> ) - <code>Access_ACE_OLEDB12_WithPassword</code>
+```C#
+DbParameters.FilePath = "myAccessDatabase.accdb";
+DbParameters.Password = "myPassword";
+
+Connector.ConnectToDatabase(DbParameters, DataConnectionType.Access_ACE_OLEDB12_WithPassword);
+```
+
+*Open <b>.mdb</b> files using Standard Security - <code>Access_JET_OLEDB4_StandardSecurity</code>
+```C#
+DbParameters.FilePath = "myAccessDatabase.mdb";
+
+Connector.ConnectToDatabase(DbParameters, DataConnectionType.Access_JET_OLEDB4_StandardSecurity);
+```
+
+*Open <b>.mdb</b> files using Password - <code>Access_JET_OLEDB4_WithPassword</code>
+```C#
+DbParameters.FilePath = "myAccessDatabase.mdb";
+DbParameters.Password = "myPassword";
+
+Connector.ConnectToDatabase(DbParameters, DataConnectionType.Access_JET_OLEDB4_WithPassword);
+```
+
+<h2>OleDB (Excel)</h2>
+<p>Not implemented yet</p>
