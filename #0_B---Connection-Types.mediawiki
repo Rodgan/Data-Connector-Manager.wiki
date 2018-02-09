@@ -113,4 +113,16 @@ Connector.ConnectToDatabase(DbParameters, DataConnectionType.Access_JET_OLEDB4_W
 ```
 
 <h2>OleDB (Excel)</h2>
-<p>Not implemented yet</p>
+*Open file using <i>Ace OleDB12</i> Provider - <code>Excel_Ace_OLEDB12</code>
+```C#
+DbParameters.FilePath = "myExcelFile.xlsx";
+
+Connector.ConnectToDatabase(DbParameters, DataConnectionType.Excel_Ace_OLEDB12);
+```
+
+*Open file using <i>Jet OleDB4</i> Provider ( <b>.xlsx NOT SUPPORTED</b> ) - <code>Excel_Jet_OLEDB4</code>
+```C#
+DbParameters.FilePath = "myExcelFile.xls";
+
+Connector.ConnectToDatabase(DbParameters, DataConnectionType.Excel_Jet_OLEDB4);
+```
