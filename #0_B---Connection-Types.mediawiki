@@ -61,6 +61,8 @@ DbParameters.Password = "myPassword";
 
 Connector.ConnectToDatabase(DbParameters, DataConnectionType.MySQL_ServerAndPortConnection);
 ```
+<h2>Oracle</h2>
+<p>Not supported yet</p>
 
 <h2>ODBC</h2>
 
